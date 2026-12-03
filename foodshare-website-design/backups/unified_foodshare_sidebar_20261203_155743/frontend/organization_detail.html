@@ -1,0 +1,126 @@
+
+{% extends "base.html" %}
+
+{% block title %}Organization Review | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+    <aside class="fs-sidebar">
+        <div class="fs-sidebar-brand">
+            <svg class="fs-logo" viewBox="0 0 128 128" aria-label="FoodShare logo">
+                <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="#e87956" stroke-width="5" stroke-linecap="round"/>
+                <path d="M64 108V62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="#f5b18d"/>
+                <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="#d85d3c"/>
+            </svg>
+            <div class="fs-brand-copy">
+                <strong>Food<span>Share</span></strong>
+                <small>SMART FOOD REDISTRIBUTION</small>
+            </div>
+        </div>
+        <div class="fs-workspace-label">WORKSPACE</div>
+        <nav class="fs-nav">
+            <a href="{% url 'frontend:dashboard' %}" class="fs-nav-link">▦ Dashboard</a>
+            <div class="fs-nav-section">MANAGEMENT</div>
+            <a href="{% url 'frontend:verify_users' %}" class="fs-nav-link active">♙ Verify users</a>
+            <a href="{% url 'frontend:allocations' %}" class="fs-nav-link">
+                ⇄ Allocations
+            </a>
+        </nav>
+        <div class="fs-sidebar-bottom">
+            <form method="post" action="{% url 'frontend:logout' %}" class="fs-logout-form">
+    {% csrf_token %}
+    <button type="submit" class="fs-logout">↪ Back to login</button>
+</form>
+        </div>
+    </aside>
+
+    <main class="fs-main">
+        <header class="fs-topbar">
+            <div>
+                <div class="fs-breadcrumb">
+                    Workspace <span>/</span>
+                    <a href="{% url 'frontend:verify_users' %}">Verify users</a>
+                    <span>/</span> Organization details
+                </div>
+                <h1>Organization details</h1>
+            </div>
+            <div class="fs-profile">
+                <div class="fs-avatar">AD</div>
+                <div class="fs-profile-info">
+                    <strong>Admin User</strong>
+                    <span>Super Administrator</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="fs-content">
+            <div class="fs-eyebrow">VERIFICATION REVIEW</div>
+            <h2 class="fs-detail-title">{{ organization.name }}</h2>
+            <p class="fs-detail-intro">Review the submitted information before making a decision.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="fs-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <section class="fs-panel fs-detail-panel">
+                <div class="fs-panel-heading">
+                    <div>
+                        <h3>Organization information</h3>
+                        <p>Registration details submitted to FoodShare</p>
+                    </div>
+                    <span class="fs-status {{ organization.status }}">
+                        {{ organization.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="fs-detail-grid">
+                    <div><label>Organization name</label><strong>{{ organization.name }}</strong></div>
+                    <div><label>Organization type</label><strong>{{ organization.get_organization_type_display }}</strong></div>
+                    <div><label>Contact person</label><strong>{{ organization.contact_person }}</strong></div>
+                    <div><label>Email address</label><strong>{{ organization.email }}</strong></div>
+                    <div><label>Phone number</label><strong>{{ organization.phone }}</strong></div>
+                    <div><label>Location</label><strong>{{ organization.location }}</strong></div>
+                    <div><label>Submitted on</label><strong>{{ organization.submitted_at|date:"d M Y, h:i A" }}</strong></div>
+                    <div><label>Review date</label><strong>{{ organization.reviewed_at|date:"d M Y, h:i A"|default:"Not reviewed" }}</strong></div>
+                </div>
+
+                <div class="fs-detail-description">
+                    <label>Organization description</label>
+                    <p>{{ organization.description|default:"No description provided." }}</p>
+                </div>
+
+                {% if organization.status == "pending" %}
+                <div class="fs-review-actions">
+                    <a href="{% url 'frontend:verify_users' %}" class="fs-button fs-button-light">Back to requests</a>
+
+                    <form method="post" action="{% url 'frontend:review_organization' organization.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button class="fs-button fs-reject-button" type="submit"
+                                onclick="return confirm('Reject this organization?')">
+                            Reject request
+                        </button>
+                    </form>
+
+                    <form method="post" action="{% url 'frontend:review_organization' organization.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button class="fs-button fs-button-primary" type="submit"
+                                onclick="return confirm('Approve this organization?')">
+                            Approve organization
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="fs-review-actions">
+                    <a href="{% url 'frontend:verify_users' %}" class="fs-button fs-button-light">Back to organizations</a>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}

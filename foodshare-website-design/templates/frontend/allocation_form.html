@@ -1,0 +1,58 @@
+
+{% extends "base.html" %}
+{% block title %}New Allocation | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+    {% include "frontend/_sidebar.html" %}
+
+    <main class="fs-main">
+        <header class="fs-topbar">
+            <div>
+                <span class="fs-topbar-label">FOOD OPERATIONS</span>
+                <strong>Create allocation</strong>
+            </div>
+            <a href="{% url 'frontend:allocations' %}" class="fs-button fs-secondary-button">Back to allocations</a>
+        </header>
+
+        <section class="fs-content">
+            <div class="fs-page-heading">
+                <div>
+                    <span class="fs-eyebrow">NEW REDISTRIBUTION</span>
+                    <h1>{{ page_heading }}</h1>
+                    <p>Connect a food donor with an organization that needs support.</p>
+                </div>
+            </div>
+
+            <section class="fs-panel fs-form-panel">
+                <form method="post" class="fs-data-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="fs-message error">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="fs-form-grid">
+                        {% for field in form %}
+                            {% if field.name != "override_reason" %}
+                            <div class="fs-form-field {% if field.name == 'notes' %}fs-field-full{% endif %}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <small class="fs-field-error">{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="fs-form-actions">
+                        <a href="{% url 'frontend:allocations' %}" class="fs-button fs-secondary-button">Cancel</a>
+                        <button type="submit" class="fs-button fs-primary-button">Create allocation</button>
+                    </div>
+                </form>
+            </section>
+        </section>
+    </main>
+</div>
+{% endblock %}

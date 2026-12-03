@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Model Details | FoodShare{% endblock %}
+{% block content %}
+<div class="fs-app">{% include "frontend/_sidebar.html" %}<main class="fs-main">
+<header class="fs-topbar"><div class="fs-topbar-left"><button class="fs-menu-button" id="openSidebar">☰</button><div><div class="fs-breadcrumb">Data & Intelligence / Models</div><h1>Model details</h1></div></div></header>
+<div class="fs-content"><section class="fs-welcome-row"><div><div class="fs-eyebrow">DATABASE ARCHITECTURE</div><h2>Data model registry</h2><p>Explore the core data structures currently powering FoodShare.</p></div></section>
+{% for item in models_info %}<section class="fs-panel fs-model-detail"><div class="fs-panel-heading"><div><h3>{{ item.name }}</h3><p>{{ item.purpose }}</p></div><span class="fs-live-dot">{{ item.records }} records</span></div><p>{{ item.description }}</p><div class="fs-model-meta"><span>Fields: {{ item.fields }}</span><span>Database: SQLite</span><span>Type: Django ORM</span></div></section>{% endfor %}
+<a href="{% url 'frontend:data_models' %}" class="fs-button fs-button-primary">Back to data overview</a></div></main></div>
+{% endblock %}

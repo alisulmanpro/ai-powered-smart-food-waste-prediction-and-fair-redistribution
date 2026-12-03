@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Allocations | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+
+    <!-- Mobile sidebar overlay -->
+    
+
+    <!-- SIDEBAR -->
+    {% include "frontend/_sidebar.html" %}
+
+    <!-- MAIN AREA -->
+    <main class="fs-main">
+
+        <!-- TOPBAR -->
+        <header class="fs-topbar">
+            <div class="fs-topbar-left">
+                <button class="fs-menu-button" id="openSidebar"
+                    aria-label="Open navigation">☰</button>
+                <div>
+                    <div class="fs-breadcrumb">
+                        Workspace <span>/</span> Management
+                    </div>
+                    <h1>Allocations</h1>
+                </div>
+            </div>
+
+            <div class="fs-topbar-right">
+                <a href="{% url 'frontend:allocation_create' %}"
+                    class="fs-button fs-button-primary">
+                    <span>＋</span> New allocation
+                </a>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="fs-content">
+
+            <section class="fs-welcome-row">
+                <div>
+                    <div class="fs-eyebrow">FOOD OPERATIONS</div>
+                    <h2>Food allocations <span>✦</span></h2>
+                    <p>Manage food distribution between donors and receiving organizations.</p>
+                </div>
+            </section>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="fs-message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- ALLOCATION STATISTICS -->
+            <section class="fs-verify-stats">
+                <article class="fs-stat-card">
+                    <span>Awaiting review</span>
+                    <strong>{{ pending_count }}</strong>
+                </article>
+
+                <article class="fs-stat-card">
+                    <span>Approved allocations</span>
+                    <strong>{{ approved_count }}</strong>
+                </article>
+
+                <article class="fs-stat-card">
+                    <span>Completed collections</span>
+                    <strong>{{ completed_count }}</strong>
+                </article>
+            </section>
+
+            <!-- ALLOCATION RECORDS -->
+            <section class="fs-panel fs-verify-panel">
+                <div class="fs-panel-heading">
+                    <div>
+                        <h2>Allocation records</h2>
+                        <p>Search, filter and review food allocations.</p>
+                    </div>
+                </div>
+
+                <form method="get" class="fs-verify-toolbar">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search food, donor or receiver..."
+                    >
+
+                    <select name="status" class="fs-select">
+                        <option value="all" {% if status_filter == "all" %}selected{% endif %}>
+                            All statuses
+                        </option>
+                        <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>
+                            Pending
+                        </option>
+                        <option value="approved" {% if status_filter == "approved" %}selected{% endif %}>
+                            Approved
+                        </option>
+                        <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>
+                            Rejected
+                        </option>
+                        <option value="completed" {% if status_filter == "completed" %}selected{% endif %}>
+                            Completed
+                        </option>
+                    </select>
+
+                    <button type="submit" class="fs-button fs-secondary-button">
+                        Apply filters
+                    </button>
+                </form>
+
+                <div class="fs-table-wrap">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th>FOOD ITEM</th>
+                                <th>DONOR</th>
+                                <th>RECEIVER</th>
+                                <th>QUANTITY</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in allocations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.food_item }}</strong>
+                                        {% if item.is_overridden %}
+                                            <div class="fs-table-subtext">
+                                                Manually overridden
+                                            </div>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>{{ item.donor.name }}</td>
+                                    <td>{{ item.receiver.name }}</td>
+                                    <td>{{ item.quantity_kg }} kg</td>
+
+                                    <td>
+                                        <span class="fs-status {{ item.status }}">
+                                            {{ item.get_status_display }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a class="fs-table-link"
+                                            href="{% url 'frontend:allocation_detail' item.pk %}">
+                                            View details
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="6" class="fs-empty-state">
+                                        No allocations found. Create your first allocation to get started.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+{% endblock %}
