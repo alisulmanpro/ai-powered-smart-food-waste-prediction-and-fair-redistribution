@@ -1,0 +1,151 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Verify Users | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+    {% include "frontend/_sidebar.html" %}
+
+    <main class="fs-main">
+        <header class="fs-topbar">
+            <div>
+                <div class="fs-breadcrumb">Workspace <span>/</span> Management <span>/</span> Verify users</div>
+                <h1>Verify users</h1>
+            </div>
+            
+        
+<div class="fs-profile" id="adminProfile">
+    <button type="button"
+            class="fs-profile-trigger"
+            data-profile-toggle
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="adminProfileMenu">
+        <span class="fs-avatar">AD</span>
+        <span class="fs-profile-info">
+            <strong>Admin User</strong>
+            <span>Super Administrator</span>
+        </span>
+        <span class="fs-profile-chevron" aria-hidden="true">⌄</span>
+    </button>
+
+    <div class="fs-profile-menu" id="adminProfileMenu" hidden>
+        <div class="fs-profile-menu-heading">
+            <strong>Admin User</strong>
+            <span>Super Administrator</span>
+        </div>
+        <div class="fs-profile-menu-divider"></div>
+        <form method="post" action="{% url 'frontend:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="fs-profile-logout">
+                <span aria-hidden="true">↪</span>
+                <span>Log out</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+</header>
+
+        <div class="fs-content">
+            <section class="fs-welcome-row">
+                <div>
+                    <div class="fs-eyebrow">ORGANIZATION MANAGEMENT</div>
+                    <h2>Verification requests</h2>
+                    <p>Review organizations and manage access to the FoodShare network.</p>
+                </div>
+            </section>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="fs-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <section class="fs-verify-stats">
+                <div class="fs-stat-card">
+                    <span class="fs-stat-label">Pending review</span>
+                    <div class="fs-stat-value">{{ pending_count }}</div>
+                </div>
+                <div class="fs-stat-card">
+                    <span class="fs-stat-label">Verified organizations</span>
+                    <div class="fs-stat-value">{{ verified_count }}</div>
+                </div>
+                <div class="fs-stat-card">
+                    <span class="fs-stat-label">Rejected requests</span>
+                    <div class="fs-stat-value">{{ rejected_count }}</div>
+                </div>
+            </section>
+
+            <section class="fs-panel fs-verify-panel">
+                <div class="fs-panel-heading">
+                    <div>
+                        <h3>Organizations</h3>
+                        <p>Review submitted organization profiles</p>
+                    </div>
+                    <span class="fs-live-dot">Database records</span>
+                </div>
+
+                <form method="get" class="fs-verify-toolbar">
+                    <input type="search" name="q" value="{{ search_query }}"
+                           placeholder="Search name, email or contact person...">
+                    <select name="status" class="fs-select">
+                        <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>Pending</option>
+                        <option value="verified" {% if status_filter == "verified" %}selected{% endif %}>Verified</option>
+                        <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>Rejected</option>
+                        <option value="all" {% if status_filter == "all" %}selected{% endif %}>All organizations</option>
+                    </select>
+                    <button type="submit" class="fs-button fs-button-primary">Apply filters</button>
+                </form>
+
+                <div class="fs-table-wrap">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th>ORGANIZATION</th>
+                                <th>TYPE</th>
+                                <th>CONTACT PERSON</th>
+                                <th>SUBMITTED</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for organization in organizations %}
+                            <tr>
+                                <td>
+                                    <strong>{{ organization.name }}</strong>
+                                    <div class="fs-table-subtext">{{ organization.email }}</div>
+                                </td>
+                                <td>{{ organization.get_organization_type_display }}</td>
+                                <td>{{ organization.contact_person }}</td>
+                                <td>{{ organization.submitted_at|date:"d M Y" }}</td>
+                                <td>
+                                    <span class="fs-status {{ organization.status }}">
+                                        {{ organization.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a class="fs-text-link"
+                                       href="{% url 'frontend:organization_detail' organization.pk %}">
+                                        Review →
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="fs-empty-state">
+                                    No organizations found for this filter.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}

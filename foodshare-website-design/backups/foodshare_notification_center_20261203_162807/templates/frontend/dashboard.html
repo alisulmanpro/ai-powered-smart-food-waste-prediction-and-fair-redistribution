@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+
+    <!-- Mobile sidebar overlay -->
+    
+
+    <!-- SIDEBAR -->
+    {% include "frontend/_sidebar.html" %}
+
+    <!-- MAIN AREA -->
+    <main class="fs-main">
+
+        <!-- TOPBAR -->
+        <header class="fs-topbar">
+            <div class="fs-topbar-left">
+                <button class="fs-menu-button" id="openSidebar" aria-label="Open navigation">☰</button>
+                <div>
+                    <div class="fs-breadcrumb">Workspace <span>/</span> Overview</div>
+                    <h1>Dashboard</h1>
+                </div>
+            </div>
+
+            <div class="fs-topbar-right">
+                <label class="fs-search">
+                    
+                    <span class="fs-search-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+            <path d="m16 16 4.2 4.2"></path>
+        </svg>
+    </span>
+    <input type="search" id="dashboardSearch" placeholder="Search anything...">
+                    <kbd>⌘ K</kbd>
+                </label>
+
+                
+            
+<div class="fs-profile" id="adminProfile">
+    <button type="button"
+            class="fs-profile-trigger"
+            data-profile-toggle
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="adminProfileMenu">
+        <span class="fs-avatar">AD</span>
+        <span class="fs-profile-info">
+            <strong>Admin User</strong>
+            <span>Super Administrator</span>
+        </span>
+        <span class="fs-profile-chevron" aria-hidden="true">⌄</span>
+    </button>
+
+    <div class="fs-profile-menu" id="adminProfileMenu" hidden>
+        <div class="fs-profile-menu-heading">
+            <strong>Admin User</strong>
+            <span>Super Administrator</span>
+        </div>
+        <div class="fs-profile-menu-divider"></div>
+        <form method="post" action="{% url 'frontend:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="fs-profile-logout">
+                <span aria-hidden="true">↪</span>
+                <span>Log out</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+</div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <div class="fs-content">
+
+            <section class="fs-welcome-row">
+                <div>
+                    <div class="fs-eyebrow">TUESDAY, DECEMBER 02, 2026</div>
+                    <h2>Good afternoon, Admin <span>✦</span></h2>
+                    <p>Here's what's happening across your food redistribution network.</p>
+                </div>
+
+                <div class="fs-welcome-actions">
+                    <button class="fs-button fs-button-light" id="exportButton">
+                        <span>↓</span> Export report
+                    </button>
+                    <button class="fs-button fs-button-primary">
+                        <span>＋</span> New allocation
+                    </button>
+                </div>
+            </section>
+
+            <!-- STATISTICS -->
+            <section class="fs-stats-grid">
+                {% for stat in stats %}
+                <article class="fs-stat-card">
+                    <div class="fs-stat-top">
+                        <span class="fs-stat-label">{{ stat.label }}</span>
+                        <span class="fs-stat-icon {{ stat.tone }}">
+                            {% if stat.icon == "leaf" %}♧
+                            {% elif stat.icon == "package" %}▣
+                            {% elif stat.icon == "users" %}♙
+                            {% else %}◷{% endif %}
+                        </span>
+                    </div>
+                    <div class="fs-stat-value">{{ stat.value }}</div>
+                    <div class="fs-stat-footer">
+                        <span class="fs-stat-change {{ stat.tone }}">
+                            {% if stat.tone != "purple" %}↗{% endif %}
+                            {{ stat.change }}
+                        </span>
+                        {% if stat.tone != "purple" %}
+                        <span class="fs-stat-period">vs. last month</span>
+                        {% else %}
+                        <span class="fs-stat-period">Across all regions</span>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </section>
+
+            <!-- CHART AND SIDE PANEL -->
+            <section class="fs-middle-grid">
+
+                <article class="fs-panel fs-chart-panel">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Food redistribution overview</h3>
+                            <p>Track food rescued across your network</p>
+                        </div>
+                        <select class="fs-select" id="chartPeriod">
+                            <option value="week">Last 7 days</option>
+                            <option value="month">Last 30 days</option>
+                            <option value="year">This year</option>
+                        </select>
+                    </div>
+
+                    <div class="fs-chart-summary">
+                        <strong>8,420 <small>kg</small></strong>
+                        <span class="fs-chart-positive">↗ 14.6% <small>vs previous period</small></span>
+                    </div>
+
+                    <div class="fs-chart">
+                        <div class="fs-chart-y-labels">
+                            <span>10k</span>
+                            <span>7.5k</span>
+                            <span>5k</span>
+                            <span>2.5k</span>
+                            <span>0</span>
+                        </div>
+
+                        <div class="fs-chart-area">
+                            <div class="fs-chart-grid-lines">
+                                <span></span><span></span><span></span>
+                                <span></span><span></span>
+                            </div>
+
+                            <svg viewBox="0 0 700 220" preserveAspectRatio="none" role="img"
+                                aria-label="Food rescued trend chart">
+                                <defs>
+                                    <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#e87956" stop-opacity=".22" />
+                                        <stop offset="100%" stop-color="#e87956" stop-opacity="0" />
+                                    </linearGradient>
+                                </defs>
+                                <path
+                                    d="M0 170 C45 155 55 130 100 145 S165 160 200 115 S260 135 300 105 S365 120 400 82 S465 105 500 70 S560 95 600 48 S660 65 700 24 L700 220 L0 220 Z"
+                                    fill="url(#chartFill)" />
+                                <path
+                                    d="M0 170 C45 155 55 130 100 145 S165 160 200 115 S260 135 300 105 S365 120 400 82 S465 105 500 70 S560 95 600 48 S660 65 700 24"
+                                    fill="none" stroke="#d85d3c" stroke-width="3" stroke-linecap="round" />
+                                <circle cx="700" cy="24" r="5" fill="#d85d3c" stroke="#fff" stroke-width="3" />
+                            </svg>
+
+                            <div class="fs-chart-x-labels">
+                                <span>Mon</span><span>Tue</span><span>Wed</span>
+                                <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fs-chart-legend">
+                        <span><i></i> Food rescued (kg)</span>
+                    </div>
+                </article>
+
+                <article class="fs-panel fs-activity-panel">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Pending actions</h3>
+                            <p>Items that need your attention</p>
+                        </div>
+                        <span class="fs-live-dot">Live</span>
+                    </div>
+
+                    <div class="fs-pending-list">
+                        <div class="fs-pending-item">
+                            <div class="fs-pending-icon orange">♙</div>
+                            <div class="fs-pending-copy">
+                                <strong>User verifications</strong>
+                                <span>New organizations awaiting review</span>
+                            </div>
+                            <b>18</b>
+                        </div>
+
+                        <div class="fs-pending-item">
+                            <div class="fs-pending-icon purple">⇄</div>
+                            <div class="fs-pending-copy">
+                                <strong>Allocation reviews</strong>
+                                <span>Requests awaiting approval</span>
+                            </div>
+                            <b>07</b>
+                        </div>
+
+                        <div class="fs-pending-item">
+                            <div class="fs-pending-icon green">▣</div>
+                            <div class="fs-pending-copy">
+                                <strong>Collection issues</strong>
+                                <span>Reports requiring follow-up</span>
+                            </div>
+                            <b>03</b>
+                        </div>
+                    </div>
+
+                    <a href="#" class="fs-panel-link">Review all pending items <span>→</span></a>
+                </article>
+            </section>
+
+            <!-- BOTTOM PANELS -->
+            <section class="fs-bottom-grid">
+
+                <article class="fs-panel fs-table-panel">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Recent allocations</h3>
+                            <p>Latest food redistribution activity</p>
+                        </div>
+                        <a href="#" class="fs-text-link">View all <span>→</span></a>
+                    </div>
+
+                    <div class="fs-table-wrap">
+                        <table class="fs-table" id="allocationTable">
+                            <thead>
+                                <tr>
+                                    <th>ALLOCATION ID</th>
+                                    <th>ORGANIZATION</th>
+                                    <th>FOOD TYPE</th>
+                                    <th>QUANTITY</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>#AL-2048</strong></td>
+                                    <td>
+                                        <div class="fs-org-cell">
+                                            <span class="fs-org-avatar">FC</span>
+                                            <span>FoodCare Foundation</span>
+                                        </div>
+                                    </td>
+                                    <td>Fresh produce</td>
+                                    <td>120 kg</td>
+                                    <td><span class="fs-status completed">Completed</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#AL-2047</strong></td>
+                                    <td>
+                                        <div class="fs-org-cell">
+                                            <span class="fs-org-avatar purple">HO</span>
+                                            <span>Hope Outreach</span>
+                                        </div>
+                                    </td>
+                                    <td>Bakery</td>
+                                    <td>85 kg</td>
+                                    <td><span class="fs-status pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#AL-2046</strong></td>
+                                    <td>
+                                        <div class="fs-org-cell">
+                                            <span class="fs-org-avatar blue">CC</span>
+                                            <span>Community Care</span>
+                                        </div>
+                                    </td>
+                                    <td>Dairy products</td>
+                                    <td>64 kg</td>
+                                    <td><span class="fs-status progress">In progress</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>#AL-2045</strong></td>
+                                    <td>
+                                        <div class="fs-org-cell">
+                                            <span class="fs-org-avatar green">SF</span>
+                                            <span>Safe Food Network</span>
+                                        </div>
+                                    </td>
+                                    <td>Packaged meals</td>
+                                    <td>200 kg</td>
+                                    <td><span class="fs-status completed">Completed</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="fs-panel fs-activity-feed">
+                    <div class="fs-panel-heading">
+                        <div>
+                            <h3>Recent activity</h3>
+                            <p>What's happening right now</p>
+                        </div>
+                        <button class="fs-more-button" aria-label="More options">···</button>
+                    </div>
+
+                    <div class="fs-timeline">
+                        <div class="fs-timeline-item">
+                            <span class="fs-timeline-dot green"></span>
+                            <div>
+                                <strong>New organization verified</strong>
+                                <p>Green Basket Foundation was approved.</p>
+                                <small>12 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="fs-timeline-item">
+                            <span class="fs-timeline-dot orange"></span>
+                            <div>
+                                <strong>Allocation request received</strong>
+                                <p>Hope Outreach requested 85 kg of bakery items.</p>
+                                <small>38 minutes ago</small>
+                            </div>
+                        </div>
+                        <div class="fs-timeline-item">
+                            <span class="fs-timeline-dot blue"></span>
+                            <div>
+                                <strong>Collection completed</strong>
+                                <p>120 kg of fresh produce was collected.</p>
+                                <small>1 hour ago</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="fs-panel-link">View activity log <span>→</span></a>
+                </article>
+            </section>
+
+            <footer class="fs-footer">
+                <span>© 2026 FoodShare. All rights reserved.</span>
+                <span>Making food redistribution smarter <b>♥</b></span>
+            </footer>
+
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% load static %}
+<div class="fs-overlay" id="sidebarOverlay"></div>
+<aside class="fs-sidebar" id="sidebar">
+    <div class="fs-sidebar-brand">
+        <svg class="fs-logo" viewBox="0 0 128 128" role="img" aria-label="FoodShare logo">
+            <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="#e87956" stroke-width="5" stroke-linecap="round"/>
+            <path d="M64 108V62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="#f5b18d"/>
+            <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="#d85d3c"/>
+        </svg>
+        <div class="fs-brand-copy">
+            <strong>Food<span>Share</span></strong>
+            <small>SMART FOOD REDISTRIBUTION</small>
+        </div>
+        <button class="fs-close-sidebar" id="closeSidebar" aria-label="Close navigation">×</button>
+    </div>
+    <div class="fs-workspace-label">WORKSPACE</div>
+    <nav class="fs-nav">
+        <a href="{% url 'frontend:dashboard' %}" class="fs-nav-link"><span class="fs-nav-icon">▦</span> Dashboard</a>
+        <div class="fs-nav-section">MANAGEMENT</div>
+        <a href="{% url 'frontend:verify_users' %}" class="fs-nav-link"><span class="fs-nav-icon">♙</span> Verify users <span class="fs-nav-count">{{ pending_count }}</span></a>
+        <a href="{% url 'frontend:allocations' %}" class="fs-nav-link"><span class="fs-nav-icon">⇄</span> Allocations</a>
+        <a href="{% url 'frontend:collections' %}" class="fs-nav-link"><span class="fs-nav-icon">⌑</span> Collections</a>
+        <div class="fs-nav-section">DATA & INTELLIGENCE</div>
+        <a href="{% url 'frontend:data_models' %}" class="fs-nav-link"><span class="fs-nav-icon">▤</span> Data & models</a>
+        <a href="{% url 'frontend:upload_data' %}" class="fs-nav-link"><span class="fs-nav-icon">↥</span> Upload data</a>
+        <a href="{% url 'frontend:model_details' %}" class="fs-nav-link">Model details</a>
+        <div class="fs-nav-section">SYSTEM</div>
+        <a href="{% url 'frontend:platform_settings' %}" class="fs-nav-link"><span class="fs-nav-icon">⚙</span> Settings</a>
+        <a href="{% url 'frontend:audit_log' %}" class="fs-nav-link"><span class="fs-nav-icon">◷</span> Audit log</a>
+    </nav>
+    <div class="fs-sidebar-bottom">
+        <div class="fs-help-card">
+            <div class="fs-help-icon">✦</div>
+            <strong>FoodShare Support</strong>
+            <p>Manage food redistribution operations.</p>
+        </div>
+        <form method="post" action="{% url 'frontend:logout' %}" class="fs-logout-form">
+    {% csrf_token %}
+    <button type="submit" class="fs-logout">↪ Back to login</button>
+</form>
+    </div>
+</aside>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Upload Historical Data | FoodShare{% endblock %}
+{% block content %}
+<div class="fs-app">{% include "frontend/_sidebar.html" %}<main class="fs-main">
+<header class="fs-topbar"><div class="fs-topbar-left"><button class="fs-menu-button" id="openSidebar">☰</button><div><div class="fs-breadcrumb">Data & Intelligence / Import</div><h1>Upload historical data</h1></div></div></header>
+<div class="fs-content"><section class="fs-welcome-row"><div><div class="fs-eyebrow">DATA INGESTION</div><h2>Import allocation records</h2><p>Upload historical food distribution data using a validated CSV file.</p></div></section>
+{% if messages %}{% for message in messages %}<div class="fs-message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<section class="fs-panel"><div class="fs-panel-heading"><div><h3>CSV upload</h3><p>Only verified donor and receiver organizations can be used.</p></div></div>
+<form method="post" enctype="multipart/form-data" class="fs-data-form">{% csrf_token %}
+<div class="fs-form-field"><label for="historical-file">Select CSV file</label><input id="historical-file" type="file" name="file" accept=".csv" required></div>
+<button type="submit" class="fs-button fs-button-primary">Validate and import</button></form>
+<div class="fs-import-guide"><h3>Required CSV columns</h3><code>donor_email, receiver_email, food_item, quantity_kg, pickup_location, scheduled_collection</code><p>Date format: ISO 8601, for example 2026-12-02T14:30:00</p></div>
+</section>
+<section class="fs-panel"><div class="fs-panel-heading"><div><h3>Import history</h3><p>Previous upload results</p></div></div><div class="fs-table-wrap"><table class="fs-table"><thead><tr><th>File</th><th>Imported</th><th>Rejected</th><th>Date</th></tr></thead><tbody>{% for item in imports %}<tr><td>{{ item.filename }}</td><td>{{ item.records_imported }}</td><td>{{ item.records_rejected }}</td><td>{{ item.created_at|date:"M d, Y H:i" }}</td></tr>{% empty %}<tr><td colspan="4">No imports have been processed.</td></tr>{% endfor %}</tbody></table></div></section>
+</div></main></div>
+{% endblock %}

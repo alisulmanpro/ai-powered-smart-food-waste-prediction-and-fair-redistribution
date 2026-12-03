@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Organization Review | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+    {% include "frontend/_sidebar.html" %}
+
+    <main class="fs-main">
+        <header class="fs-topbar">
+            <div>
+                <div class="fs-breadcrumb">
+                    Workspace <span>/</span>
+                    <a href="{% url 'frontend:verify_users' %}">Verify users</a>
+                    <span>/</span> Organization details
+                </div>
+                <h1>Organization details</h1>
+            </div>
+            
+        </header>
+
+        <div class="fs-content">
+            <div class="fs-eyebrow">VERIFICATION REVIEW</div>
+            <h2 class="fs-detail-title">{{ organization.name }}</h2>
+            <p class="fs-detail-intro">Review the submitted information before making a decision.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="fs-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <section class="fs-panel fs-detail-panel">
+                <div class="fs-panel-heading">
+                    <div>
+                        <h3>Organization information</h3>
+                        <p>Registration details submitted to FoodShare</p>
+                    </div>
+                    <span class="fs-status {{ organization.status }}">
+                        {{ organization.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="fs-detail-grid">
+                    <div><label>Organization name</label><strong>{{ organization.name }}</strong></div>
+                    <div><label>Organization type</label><strong>{{ organization.get_organization_type_display }}</strong></div>
+                    <div><label>Contact person</label><strong>{{ organization.contact_person }}</strong></div>
+                    <div><label>Email address</label><strong>{{ organization.email }}</strong></div>
+                    <div><label>Phone number</label><strong>{{ organization.phone }}</strong></div>
+                    <div><label>Location</label><strong>{{ organization.location }}</strong></div>
+                    <div><label>Submitted on</label><strong>{{ organization.submitted_at|date:"d M Y, h:i A" }}</strong></div>
+                    <div><label>Review date</label><strong>{{ organization.reviewed_at|date:"d M Y, h:i A"|default:"Not reviewed" }}</strong></div>
+                </div>
+
+                <div class="fs-detail-description">
+                    <label>Organization description</label>
+                    <p>{{ organization.description|default:"No description provided." }}</p>
+                </div>
+
+                {% if organization.status == "pending" %}
+                <div class="fs-review-actions">
+                    <a href="{% url 'frontend:verify_users' %}" class="fs-button fs-button-light">Back to requests</a>
+
+                    <form method="post" action="{% url 'frontend:review_organization' organization.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button class="fs-button fs-reject-button" type="submit"
+                                onclick="return confirm('Reject this organization?')">
+                            Reject request
+                        </button>
+                    </form>
+
+                    <form method="post" action="{% url 'frontend:review_organization' organization.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button class="fs-button fs-button-primary" type="submit"
+                                onclick="return confirm('Approve this organization?')">
+                            Approve organization
+                        </button>
+                    </form>
+                </div>
+                {% else %}
+                <div class="fs-review-actions">
+                    <a href="{% url 'frontend:verify_users' %}" class="fs-button fs-button-light">Back to organizations</a>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}
