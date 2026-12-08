@@ -1,0 +1,160 @@
+
+from django.conf import settings
+from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
+
+
+class UserProfile(models.Model):
+    ROLE_CHOICES = [
+        ("donor", "Donor"),
+        ("recipient", "Recipient"),
+        ("admin", "Admin"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="user_profile"
+    )
+
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    phone = models.CharField(max_length=20, blank=True)
+    address = models.TextField(blank=True)
+    latitude = models.DecimalField(
+        max_digits=10, decimal_places=7,
+        null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=10, decimal_places=7,
+        null=True, blank=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.role}"
+
+
+class DonorProfile(models.Model):
+    BUSINESS_TYPE_CHOICES = [
+        ("bakery", "Bakery"),
+        ("restaurant", "Restaurant"),
+        ("cafe", "Cafe"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="donor_profile"
+    )
+
+    business_name = models.CharField(max_length=200)
+    business_type = models.CharField(
+        max_length=30,
+        choices=BUSINESS_TYPE_CHOICES
+    )
+
+    def __str__(self):
+        return self.business_name
+
+
+class RecipientProfile(models.Model):
+    STORAGE_CHOICES = [
+        ("ambient", "Ambient"),
+        ("fridge", "Fridge"),
+        ("freezer", "Freezer"),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="recipient_profile"
+    )
+
+    organisation_name = models.CharField(max_length=200)
+    capacity = models.PositiveIntegerField(default=0)
+
+    storage_type = models.CharField(
+        max_length=20,
+        choices=STORAGE_CHOICES,
+        default="ambient"
+    )
+
+    accepted_categories = models.JSONField(default=list, blank=True)
+    hours_open = models.CharField(max_length=200, blank=True)
+
+    need_level = models.PositiveSmallIntegerField(
+        default=3,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(5)
+        ]
+    )
+
+    is_verified = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.organisation_name
+
+
+class Donation(models.Model):
+    STATUS_CHOICES = [
+        ("offered", "Offered"),
+        ("allocated", "Allocated"),
+        ("accepted", "Accepted"),
+        ("collected", "Collected"),
+        ("missed", "Missed"),
+        ("expired", "Expired"),
+        ("cancelled", "Cancelled"),
+    ]
+
+    STORAGE_CHOICES = [
+        ("ambient", "Ambient"),
+        ("fridge", "Fridge"),
+        ("freezer", "Freezer"),
+    ]
+
+    donor = models.ForeignKey(
+        DonorProfile,
+        on_delete=models.CASCADE,
+        related_name="donations"
+    )
+
+    allocated_to = models.ForeignKey(
+    RecipientProfile,
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name="allocated_donations"
+    )
+
+    food_category = models.CharField(max_length=100)
+
+    confirmed_quantity = models.PositiveIntegerField(
+        validators=[MinValueValidator(1)]
+    )
+
+    available_from = models.DateTimeField()
+    collection_deadline = models.DateTimeField()
+
+    storage_requirement = models.CharField(
+        max_length=20,
+        choices=STORAGE_CHOICES,
+        default="ambient"
+    )
+
+    pickup_address = models.TextField()
+    notes = models.TextField(blank=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="offered"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.food_category} - {self.confirmed_quantity}"

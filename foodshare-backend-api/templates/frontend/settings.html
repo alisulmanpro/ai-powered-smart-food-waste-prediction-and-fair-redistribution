@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Settings | FoodShare{% endblock %}
+{% block content %}
+<div class="fs-app">{% include "frontend/_sidebar.html" %}<main class="fs-main">
+<header class="fs-topbar"><div class="fs-topbar-left"><button class="fs-menu-button" id="openSidebar">☰</button><div><div class="fs-breadcrumb">System / Configuration</div><h1>Settings</h1></div></div></header>
+<div class="fs-content"><section class="fs-welcome-row"><div><div class="fs-eyebrow">SYSTEM CONFIGURATION</div><h2>Platform settings</h2><p>Manage core FoodShare platform preferences.</p></div></section>
+{% if messages %}{% for message in messages %}<div class="fs-message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<section class="fs-panel"><div class="fs-panel-heading"><div><h3>General settings</h3><p>Changes are saved to the database.</p></div></div>
+<form method="post" class="fs-data-form">{% csrf_token %}
+{% for field in form %}<div class="fs-form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<span class="fs-field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+{% if form.non_field_errors %}<div class="fs-message error">{{ form.non_field_errors }}</div>{% endif %}
+<button type="submit" class="fs-button fs-button-primary">Save settings</button></form></section></div></main></div>
+{% endblock %}

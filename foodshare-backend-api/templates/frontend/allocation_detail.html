@@ -1,0 +1,91 @@
+
+{% extends "base.html" %}
+{% block title %}Allocation Details | FoodShare{% endblock %}
+
+{% block content %}
+<div class="fs-app">
+    {% include "frontend/_sidebar.html" %}
+
+    <main class="fs-main">
+        <header class="fs-topbar">
+            <div>
+                <span class="fs-topbar-label">ALLOCATION RECORD</span>
+                <strong>Allocation details</strong>
+            </div>
+            <a href="{% url 'frontend:allocations' %}" class="fs-button fs-secondary-button">All allocations</a>
+        </header>
+
+        <section class="fs-content">
+            <div class="fs-page-heading">
+                <div>
+                    <span class="fs-eyebrow">RECORD #{{ allocation.pk }}</span>
+                    <h1>{{ allocation.food_item }}</h1>
+                    <p>Review the allocation information and manage its approval.</p>
+                </div>
+                <span class="fs-status {{ allocation.status }}">{{ allocation.get_status_display }}</span>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="fs-message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <section class="fs-panel fs-detail-panel">
+                <div class="fs-panel-heading">
+                    <div>
+                        <h2>Distribution information</h2>
+                        <p>Donor, receiver and collection details.</p>
+                    </div>
+                    {% if allocation.is_overridden %}
+                        <span class="fs-status overridden">Manually overridden</span>
+                    {% endif %}
+                </div>
+
+                <div class="fs-detail-grid">
+                    <div><label>Food item</label><strong>{{ allocation.food_item }}</strong></div>
+                    <div><label>Quantity</label><strong>{{ allocation.quantity_kg }} kg</strong></div>
+                    <div><label>Donor organization</label><strong>{{ allocation.donor.name }}</strong></div>
+                    <div><label>Receiving organization</label><strong>{{ allocation.receiver.name }}</strong></div>
+                    <div><label>Pickup location</label><strong>{{ allocation.pickup_location }}</strong></div>
+                    <div><label>Scheduled collection</label><strong>{{ allocation.scheduled_collection|date:"M d, Y · H:i" }}</strong></div>
+                    <div><label>Created</label><strong>{{ allocation.created_at|date:"M d, Y · H:i" }}</strong></div>
+                    <div><label>Last reviewed</label><strong>{{ allocation.reviewed_at|date:"M d, Y · H:i"|default:"Not reviewed" }}</strong></div>
+                </div>
+
+                {% if allocation.notes %}
+                    <div class="fs-detail-description">
+                        <label>Additional notes</label>
+                        <p>{{ allocation.notes|linebreaksbr }}</p>
+                    </div>
+                {% endif %}
+
+                {% if allocation.override_reason %}
+                    <div class="fs-detail-description">
+                        <label>Override reason</label>
+                        <p>{{ allocation.override_reason|linebreaksbr }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="fs-review-actions">
+                    <a href="{% url 'frontend:allocation_override' allocation.pk %}" class="fs-button fs-secondary-button">Override allocation</a>
+
+                    {% if allocation.status == "pending" %}
+                    <form method="post" action="{% url 'frontend:review_allocation' allocation.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="reject">
+                        <button type="submit" class="fs-button fs-reject-button" onclick="return confirm('Reject this allocation?')">Reject</button>
+                    </form>
+
+                    <form method="post" action="{% url 'frontend:review_allocation' allocation.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve">
+                        <button type="submit" class="fs-button fs-primary-button" onclick="return confirm('Approve this allocation?')">Approve allocation</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+{% endblock %}

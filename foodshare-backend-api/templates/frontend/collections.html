@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Collections | FoodShare{% endblock %}
+{% block content %}
+<div class="fs-app">
+{% include "frontend/_sidebar.html" %}
+<main class="fs-main">
+<header class="fs-topbar"><div class="fs-topbar-left"><button class="fs-menu-button" id="openSidebar">☰</button><div><div class="fs-breadcrumb">Workspace / Management</div><h1>Collections</h1></div></div></header>
+<div class="fs-content">
+<section class="fs-welcome-row"><div><div class="fs-eyebrow">FOOD DISTRIBUTION</div><h2>Collection management</h2><p>Track scheduled and completed food collections.</p></div></section>
+{% if messages %}{% for message in messages %}<div class="fs-message {{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+<section class="fs-verify-stats">
+<div class="fs-stat-card"><span>Awaiting collection</span><div class="fs-stat-value">{{ scheduled_count }}</div></div>
+<div class="fs-stat-card"><span>Completed collections</span><div class="fs-stat-value">{{ completed_count }}</div></div>
+</section>
+<section class="fs-panel">
+<div class="fs-panel-heading"><div><h3>Collection records</h3><p>Approved allocations ready for pickup and completed collections</p></div></div>
+<form method="get" class="fs-verify-toolbar"><select name="status" class="fs-select"><option value="all">All collections</option><option value="approved" {% if status_filter == "approved" %}selected{% endif %}>Scheduled</option><option value="completed" {% if status_filter == "completed" %}selected{% endif %}>Completed</option></select><button class="fs-button fs-button-primary">Filter</button></form>
+<div class="fs-table-wrap"><table class="fs-table"><thead><tr><th>Food item</th><th>Donor</th><th>Receiver</th><th>Quantity</th><th>Scheduled</th><th>Status / Action</th></tr></thead><tbody>
+{% for item in collections %}<tr><td><strong>{{ item.food_item }}</strong></td><td>{{ item.donor.name }}</td><td>{{ item.receiver.name }}</td><td>{{ item.quantity_kg }} kg</td><td>{{ item.scheduled_collection|date:"M d, Y H:i" }}</td><td>{% if item.status == "approved" %}<form method="post" action="{% url 'frontend:complete_collection' item.pk %}">{% csrf_token %}<button class="fs-button fs-button-primary">Mark completed</button></form>{% else %}<span class="fs-status-badge">Completed</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6">No collection records found.</td></tr>{% endfor %}
+</tbody></table></div></section></div></main></div>
+{% endblock %}
