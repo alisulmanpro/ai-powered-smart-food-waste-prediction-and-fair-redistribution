@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Data & Models | FoodShare{% endblock %}
+{% block content %}
+<div class="fs-app">{% include "frontend/_sidebar.html" %}<main class="fs-main">
+<header class="fs-topbar"><div class="fs-topbar-left"><button class="fs-menu-button" id="openSidebar">☰</button><div><div class="fs-breadcrumb">Workspace / Data & Intelligence</div><h1>Data & models</h1></div></div></header>
+<div class="fs-content"><section class="fs-welcome-row"><div><div class="fs-eyebrow">DATA INTELLIGENCE</div><h2>FoodShare data overview</h2><p>Live insights generated from your application database.</p></div></section>
+<section class="fs-verify-stats">
+<div class="fs-stat-card"><span>Organizations</span><div class="fs-stat-value">{{ organization_count }}</div></div>
+<div class="fs-stat-card"><span>Verified organizations</span><div class="fs-stat-value">{{ verified_count }}</div></div>
+<div class="fs-stat-card"><span>Allocations</span><div class="fs-stat-value">{{ allocation_count }}</div></div>
+<div class="fs-stat-card"><span>Food tracked</span><div class="fs-stat-value">{{ total_quantity|floatformat:2 }} kg</div></div>
+</section>
+<section class="fs-panel"><div class="fs-panel-heading"><div><h3>Data models</h3><p>Core entities powering FoodShare</p></div><a class="fs-button fs-button-primary" href="{% url 'frontend:model_details' %}">Explore models</a></div>
+<div class="fs-model-grid">
+<article class="fs-stat-card"><span>Organization</span><h3>{{ organization_count }} records</h3><p>Donors, receivers, NGOs and volunteers.</p></article>
+<article class="fs-stat-card"><span>Allocation</span><h3>{{ allocation_count }} records</h3><p>Food distribution and collection workflow.</p></article>
+<article class="fs-stat-card"><span>Completed</span><h3>{{ completed_count }} records</h3><p>Successfully completed food collections.</p></article>
+<article class="fs-stat-card"><span>Pending verification</span><h3>{{ pending_count }} records</h3><p>Organizations awaiting administrator review.</p></article>
+</div></section>
+<section class="fs-panel"><div class="fs-panel-heading"><div><h3>Historical imports</h3><p>Recent CSV ingestion activity</p></div><a href="{% url 'frontend:upload_data' %}" class="fs-button fs-button-primary">Upload data</a></div>
+{% for item in recent_imports %}<p>{{ item.filename }} — {{ item.records_imported }} imported, {{ item.records_rejected }} rejected</p>{% empty %}<p>No historical imports yet.</p>{% endfor %}
+</section></div></main></div>
+{% endblock %}

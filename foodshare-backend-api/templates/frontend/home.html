@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | FoodShare{% endblock %}
+
+{% block content %}
+<section class="login-page">
+
+    <div class="login-hero">
+
+        <div class="brand">
+            <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"
+                aria-label="FoodShare logo">
+                <defs>
+                    <linearGradient id="logo-ring" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#f9b48a" />
+                        <stop offset="1" stop-color="#e0603a" />
+                    </linearGradient>
+
+                    <linearGradient id="logo-leaf" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#c93d1f" />
+                        <stop offset="1" stop-color="#f58a5c" />
+                    </linearGradient>
+
+                    <linearGradient id="logo-leaf-light" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#f59a68" />
+                        <stop offset="1" stop-color="#fbc4a2" />
+                    </linearGradient>
+                </defs>
+
+                <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="url(#logo-ring)" stroke-width="5"
+                    stroke-linecap="round" />
+
+                <path d="M64 108C64 94 64 80 64 62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"
+                    fill="none" />
+
+                <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="url(#logo-leaf-light)" />
+
+                <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="url(#logo-leaf)" />
+
+                <path d="M64 66C73 57 82 46 90 36" stroke="#fff6ee" stroke-opacity=".6" stroke-width="1.8"
+                    stroke-linecap="round" fill="none" />
+
+                <path d="M64 74C55 66 46 56 39 48" stroke="#fff6ee" stroke-opacity=".7" stroke-width="1.6"
+                    stroke-linecap="round" fill="none" />
+            </svg>
+
+            <div class="brand-copy">
+                <h2>Food<span>Share</span></h2>
+                <small>SMART FOOD REDISTRIBUTION</small>
+            </div>
+        </div>
+
+        <div class="hero-content">
+            <span class="eyebrow">A BETTER WAY TO REDISTRIBUTE</span>
+
+            <h1>
+                Predict surplus.<br>
+                Share it <span>fairly.</span>
+            </h1>
+
+            <p>
+                Review allocations, plan collections and track
+                how food reaches the people who need it most.
+            </p>
+
+            <div class="feature-tags">
+                <span>Machine learning</span>
+                <span>Fair distribution</span>
+                <span>Human oversight</span>
+            </div>
+        </div>
+
+        <p class="hero-footer">
+            Decision support only — food safety rules still apply.
+        </p>
+    </div>
+
+    <div class="login-form-area">
+        <div class="login-form">
+
+            <div class="form-heading">
+                <span class="eyebrow">ADMINISTRATION</span>
+                <h1>Welcome back</h1>
+                <p>Sign in to your FoodShare admin account.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="login-alert login-alert-error" role="alert">
+    <span class="login-alert-icon" aria-hidden="true">!</span>
+    <div class="login-alert-content">
+        <strong>Sign-in unsuccessful</strong>
+        <span>{{ message }}</span>
+    </div>
+</div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="{% url 'frontend:home' %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email" name="email" placeholder="admin@foodshare.pk" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Sign in to dashboard
+                    <span>→</span>
+                </button>
+            </form>
+
+            <p class="login-note">
+                Admin accounts are not created through public registration.
+            </p>
+
+        </div>
+    </div>
+
+</section>
+{% endblock %}
