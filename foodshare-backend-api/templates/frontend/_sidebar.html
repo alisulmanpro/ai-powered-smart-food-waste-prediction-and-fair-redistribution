@@ -12,14 +12,14 @@
 
         <div class="fs-brand-copy">
             <strong>Food<span>Share</span></strong>
-            <small>SMART FOOD REDISTRIBUTION</small>
+            <small>SUPER ADMIN CONSOLE</small>
         </div>
 
         <button class="fs-close-sidebar" id="closeSidebar" type="button"
                 aria-label="Close navigation">×</button>
     </div>
 
-    <div class="fs-workspace-label">WORKSPACE</div>
+    <div class="fs-workspace-label">SUPER ADMIN WORKSPACE</div>
 
     <nav class="fs-nav" aria-label="Main navigation">
         <a href="{% url 'frontend:dashboard' %}" class="fs-nav-link" data-nav-key="dashboard">
@@ -33,6 +33,10 @@
             <span class="fs-nav-icon">♙</span>
             <span>Verify users</span>
             <span class="fs-nav-count">{{ pending_users_count }}</span>
+        </a>
+
+        <a href="{% url 'frontend:users' %}" class="fs-nav-link" data-nav-key="users">
+            <span class="fs-nav-icon">♙</span><span>Users</span>
         </a>
 
         <a href="{% url 'frontend:allocations' %}" class="fs-nav-link" data-nav-key="allocations">

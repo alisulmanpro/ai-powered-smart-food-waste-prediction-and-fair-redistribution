@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import RecipientProfile
+from backend.donations.models import Donation
+from backend.donations.serializers import DonationSerializer
 from .serializers import (
     RecipientProfileSerializer,
     AdminRecipientSerializer,
@@ -42,19 +44,41 @@ class VerifyRecipientAPIView(APIView):
             pk=pk,
         )
 
-        if recipient.is_verified:
-            return Response({
-                "message": "Recipient is already verified.",
-                "recipient_id": recipient.id,
-                "is_verified": True,
-            })
-
-        recipient.is_verified = True
+        recipient.is_verified = request.data.get("is_verified", True)
+        if not isinstance(recipient.is_verified, bool):
+            return Response({"detail": "is_verified must be a boolean."}, status=400)
         recipient.save(update_fields=["is_verified"])
 
         return Response({
             "message": "Recipient verified successfully.",
             "recipient_id": recipient.id,
             "organisation_name": recipient.organisation_name,
-            "is_verified": True,
+            "is_verified": recipient.is_verified,
         }, status=status.HTTP_200_OK)
+
+
+class AvailableDonationListAPIView(generics.ListAPIView):
+    serializer_class = DonationSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        recipient = getattr(self.request.user, "recipient_profile", None)
+        if not recipient or not recipient.is_verified:
+            return Donation.objects.none()
+        from django.utils import timezone
+        categories = [str(item).casefold() for item in (recipient.accepted_categories or [])]
+        if not categories:
+            return Donation.objects.none()
+        from django.db.models import Q
+        category_query = Q()
+        for category in categories:
+            category_query |= Q(food_category__iexact=category)
+        now = timezone.now()
+        return Donation.objects.filter(
+            category_query,
+            status="offered",
+            available_from__lte=now,
+            storage_requirement=recipient.storage_type,
+            confirmed_quantity__lte=recipient.capacity,
+            collection_deadline__gt=timezone.now(),
+        ).select_related("donor", "allocated_to")

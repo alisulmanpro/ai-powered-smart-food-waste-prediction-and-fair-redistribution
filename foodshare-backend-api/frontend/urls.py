@@ -7,6 +7,7 @@ app_name = "frontend"
 urlpatterns = [
     path("logout/", views.logout_view, name="logout"),
     path("", views.home, name="home"),
+    path("super-admin/login/", views.super_admin_login, name="super_admin_login"),
     path("dashboard/", views.dashboard, name="dashboard"),
 
     path("verify-users/", views.verify_users, name="verify_users"),
@@ -25,4 +26,12 @@ urlpatterns = [
     path("upload-data/", views.upload_data, name="upload_data"),
     path("settings/", views.platform_settings, name="platform_settings"),
     path("audit-log/", views.audit_log, name="audit_log"),
+    path("users/", views.users, name="users"),
+    path("users/create/", views.user_create, name="user_create"),
+    path("users/export/", views.users_export, name="users_export"),
+    path("users/<int:pk>/", views.user_detail, name="user_detail"),
+    path("users/<int:pk>/edit/", views.user_edit, name="user_edit"),
+    path("users/<int:pk>/action/", views.user_action, name="user_action"),
+    path("users/<int:pk>/sessions/<int:session_id>/revoke/", views.revoke_session, name="revoke_session"),
+    path("account/setup/<uidb64>/<token>/", views.account_setup, name="account_setup"),
 ]

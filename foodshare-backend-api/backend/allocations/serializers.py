@@ -38,6 +38,13 @@ class AllocationSerializer(serializers.ModelSerializer):
             "recipient_name",
             "allocated_by_email",
             "notes",
+            "status",
+            "response_deadline",
+            "responded_at",
+            "rejection_reason",
+            "score",
+            "score_breakdown",
+            "override_reason",
             "created_at",
         ]
 
@@ -46,3 +53,18 @@ class AllocationCreateSerializer(serializers.Serializer):
     donation_id = serializers.IntegerField(min_value=1)
     recipient_id = serializers.IntegerField(min_value=1)
     notes = serializers.CharField(required=False, allow_blank=True)
+    override_reason = serializers.CharField(required=False, allow_blank=True)
+
+class AllocationResponseSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["accepted", "rejected"])
+    reason = serializers.CharField(required=False, allow_blank=True)
+
+
+class AllocationDecisionSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["approved", "rejected"])
+    reason = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        if attrs["decision"] == "rejected" and not attrs.get("reason", "").strip():
+            raise serializers.ValidationError({"reason": "A reason is required when rejecting an allocation."})
+        return attrs

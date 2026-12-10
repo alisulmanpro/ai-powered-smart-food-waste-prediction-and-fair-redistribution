@@ -1,125 +1,241 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Sign In | FoodShare{% endblock %}
+{% block title %}FoodShare | Smarter Food Redistribution{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public-home.css' %}">
+{% endblock %}
 
 {% block content %}
-<section class="login-page">
-
-    <div class="login-hero">
-
-        <div class="brand">
-            <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img"
-                aria-label="FoodShare logo">
-                <defs>
-                    <linearGradient id="logo-ring" x1="0" y1="1" x2="1" y2="0">
-                        <stop offset="0" stop-color="#f9b48a" />
-                        <stop offset="1" stop-color="#e0603a" />
-                    </linearGradient>
-
-                    <linearGradient id="logo-leaf" x1="0" y1="1" x2="1" y2="0">
-                        <stop offset="0" stop-color="#c93d1f" />
-                        <stop offset="1" stop-color="#f58a5c" />
-                    </linearGradient>
-
-                    <linearGradient id="logo-leaf-light" x1="0" y1="1" x2="1" y2="0">
-                        <stop offset="0" stop-color="#f59a68" />
-                        <stop offset="1" stop-color="#fbc4a2" />
-                    </linearGradient>
-                </defs>
-
-                <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="url(#logo-ring)" stroke-width="5"
-                    stroke-linecap="round" />
-
-                <path d="M64 108C64 94 64 80 64 62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"
-                    fill="none" />
-
-                <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="url(#logo-leaf-light)" />
-
-                <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="url(#logo-leaf)" />
-
-                <path d="M64 66C73 57 82 46 90 36" stroke="#fff6ee" stroke-opacity=".6" stroke-width="1.8"
-                    stroke-linecap="round" fill="none" />
-
-                <path d="M64 74C55 66 46 56 39 48" stroke="#fff6ee" stroke-opacity=".7" stroke-width="1.6"
-                    stroke-linecap="round" fill="none" />
+<div class="public-site">
+    <header class="public-header">
+        <a class="public-brand" href="#home" aria-label="FoodShare homepage">
+            <svg class="public-logo" viewBox="0 0 128 128" role="img" aria-label="FoodShare logo">
+                <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="#e87956" stroke-width="5" stroke-linecap="round"/>
+                <path d="M64 108V62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="#f5b18d"/>
+                <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="#d85d3c"/>
             </svg>
-
-            <div class="brand-copy">
-                <h2>Food<span>Share</span></h2>
+            <span class="public-brand-copy">
+                <strong>Food<span>Share</span></strong>
                 <small>SMART FOOD REDISTRIBUTION</small>
+            </span>
+        </a>
+
+        <nav class="public-nav" aria-label="Main navigation">
+            <a href="#about">About</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#impact">Our impact</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <a class="public-admin-link" href="{% url 'frontend:super_admin_login' %}">
+            Super Admin <span>↗</span>
+        </a>
+    </header>
+
+    <main>
+        <section class="public-hero" id="home">
+            <div class="public-hero-content">
+                <span class="public-eyebrow"><span></span> A MORE CONNECTED FOOD SYSTEM</span>
+                <h1>Good food should reach <em>people,</em> not go to waste.</h1>
+                <p>
+                    FoodShare brings food donors and recipient organizations together
+                    to make surplus food redistribution more organized, transparent
+                    and fair.
+                </p>
+                <div class="public-hero-actions">
+                    <a class="public-button" href="#how-it-works">Discover how it works <span>→</span></a>
+                    <a class="public-text-link" href="#about">Learn about FoodShare</a>
+                </div>
+                <div class="public-trust-line">
+                    <span class="public-trust-icon">✓</span>
+                    Built around verified organizations and responsible distribution
+                </div>
             </div>
-        </div>
 
-        <div class="hero-content">
-            <span class="eyebrow">A BETTER WAY TO REDISTRIBUTE</span>
+            <div class="public-hero-art" aria-label="Food redistribution illustration">
+                <div class="public-art-glow"></div>
+                <div class="public-art-card public-art-card-main">
+                    <div class="public-art-top">
+                        <span class="public-art-symbol">✳</span>
+                        <span>FOOD REDISTRIBUTION</span>
+                    </div>
+                    <div class="public-plate">
+                        <div class="public-plate-inner">
+                            <span class="public-food-leaf leaf-one"></span>
+                            <span class="public-food-leaf leaf-two"></span>
+                            <span class="public-food-leaf leaf-three"></span>
+                            <span class="public-food-dot dot-one"></span>
+                            <span class="public-food-dot dot-two"></span>
+                            <span class="public-food-dot dot-three"></span>
+                        </div>
+                    </div>
+                    <div class="public-art-caption">
+                        <strong>Share more. Waste less.</strong>
+                        <span>Every contribution can make a difference.</span>
+                    </div>
+                </div>
+                <div class="public-float-card public-float-top">
+                    <span class="public-float-icon">↗</span>
+                    <span><strong>Donors</strong><small>Share surplus food</small></span>
+                </div>
+                <div class="public-float-card public-float-bottom">
+                    <span class="public-float-icon">♡</span>
+                    <span><strong>Communities</strong><small>Receive support</small></span>
+                </div>
+                <div class="public-art-decoration decoration-one"></div>
+                <div class="public-art-decoration decoration-two"></div>
+            </div>
+        </section>
 
-            <h1>
-                Predict surplus.<br>
-                Share it <span>fairly.</span>
-            </h1>
+        <section class="public-purpose-strip">
+            <div><strong>01</strong><span>Connect food donors</span></div>
+            <div><strong>02</strong><span>Verify recipient organizations</span></div>
+            <div><strong>03</strong><span>Coordinate fair distribution</span></div>
+            <div><strong>04</strong><span>Support timely collection</span></div>
+        </section>
 
+        <section class="public-section public-about" id="about">
+            <div class="public-section-heading">
+                <span class="public-eyebrow">ABOUT FOODSHARE</span>
+                <h2>Turning surplus into <em>shared opportunity.</em></h2>
+            </div>
+            <div class="public-about-copy">
+                <p>
+                    Good food can become surplus for many reasons. FoodShare aims to
+                    make it easier for donors to share that food with organizations
+                    serving people who need support.
+                </p>
+                <p>
+                    The platform provides a coordinated process for organization
+                    verification, allocation review and collection tracking—helping
+                    every step stay clear and accountable.
+                </p>
+            </div>
+        </section>
+
+        <section class="public-mission">
+            <div class="public-mission-mark">“</div>
+            <div>
+                <span class="public-eyebrow">OUR MISSION</span>
+                <h2>Build a more thoughtful way to move food from surplus to need.</h2>
+                <p>
+                    We believe better coordination can help reduce avoidable food
+                    waste while supporting organizations working in their communities.
+                </p>
+            </div>
+        </section>
+
+        <section class="public-section public-how" id="how-it-works">
+            <div class="public-section-heading centered">
+                <span class="public-eyebrow">HOW IT WORKS</span>
+                <h2>A clearer journey from <em>donation to delivery.</em></h2>
+                <p>FoodShare organizes the key steps so donors and recipient organizations can work together.</p>
+            </div>
+            <div class="public-steps">
+                <article class="public-step">
+                    <span class="public-step-number">01</span>
+                    <div class="public-step-icon">＋</div>
+                    <h3>Food is offered</h3>
+                    <p>Donors share details about available surplus food and confirm what can be donated.</p>
+                </article>
+                <article class="public-step">
+                    <span class="public-step-number">02</span>
+                    <div class="public-step-icon">✓</div>
+                    <h3>Organizations are verified</h3>
+                    <p>Recipient organizations go through a verification process before participating.</p>
+                </article>
+                <article class="public-step">
+                    <span class="public-step-number">03</span>
+                    <div class="public-step-icon">⇄</div>
+                    <h3>Allocation is coordinated</h3>
+                    <p>Suitable recipients are considered using food requirements, capacity and handling constraints.</p>
+                </article>
+                <article class="public-step">
+                    <span class="public-step-number">04</span>
+                    <div class="public-step-icon">⌁</div>
+                    <h3>Collection is tracked</h3>
+                    <p>Collection progress can be recorded to support visibility and accountability.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="public-audience">
+            <article class="public-audience-card donor-card">
+                <span class="public-eyebrow">FOR DONORS</span>
+                <h2>Your surplus can support a community.</h2>
+                <p>
+                    FoodShare provides a structured way for food providers to make
+                    available surplus visible and coordinate its responsible handover.
+                </p>
+                <div class="public-audience-symbol">↗</div>
+            </article>
+            <article class="public-audience-card recipient-card">
+                <span class="public-eyebrow">FOR RECIPIENTS</span>
+                <h2>Connect with food that meets your needs.</h2>
+                <p>
+                    Eligible recipient organizations can be considered for suitable
+                    donations based on their requirements and available capacity.
+                </p>
+                <div class="public-audience-symbol">♡</div>
+            </article>
+        </section>
+
+        <section class="public-section public-features" id="features">
+            <div class="public-section-heading">
+                <span class="public-eyebrow">THE FOODSHARE APPROACH</span>
+                <h2>Designed for responsible <em>redistribution.</em></h2>
+            </div>
+            <div class="public-feature-grid">
+                <article><span>01</span><h3>Verified participation</h3><p>Organization verification helps establish a more trusted redistribution network.</p></article>
+                <article><span>02</span><h3>Fair allocation</h3><p>Allocation considers suitability, recipient needs and operational constraints.</p></article>
+                <article><span>03</span><h3>Clear coordination</h3><p>Donation and collection workflows help participants understand each stage.</p></article>
+                <article><span>04</span><h3>Accountability</h3><p>Review and activity records support oversight and transparent operations.</p></article>
+                <article><span>05</span><h3>Food handling awareness</h3><p>Food safety, storage compatibility and deadlines remain essential considerations.</p></article>
+                <article><span>06</span><h3>Operational visibility</h3><p>Centralized records help administrators monitor platform activity and progress.</p></article>
+            </div>
+        </section>
+
+        <section class="public-impact" id="impact">
+            <div>
+                <span class="public-eyebrow">WHY IT MATTERS</span>
+                <h2>Progress starts with better <em>coordination.</em></h2>
+            </div>
             <p>
-                Review allocations, plan collections and track
-                how food reaches the people who need it most.
+                FoodShare is built to help make redistribution easier to organize
+                and monitor. Its impact can be understood through food shared,
+                organizations supported, successful collections and the reliability
+                of the overall process.
             </p>
+        </section>
 
-            <div class="feature-tags">
-                <span>Machine learning</span>
-                <span>Fair distribution</span>
-                <span>Human oversight</span>
-            </div>
+        <section class="public-contact" id="contact">
+            <span class="public-eyebrow">BE PART OF THE CHANGE</span>
+            <h2>Let's make better use of the food we already have.</h2>
+            <p>Food donors and recipient organizations are an important part of a more connected food system.</p>
+            <a class="public-button" href="#about">Explore FoodShare <span>→</span></a>
+        </section>
+    </main>
+
+    <footer class="public-footer">
+        <a class="public-brand" href="#home">
+            <svg class="public-logo" viewBox="0 0 128 128" role="img" aria-label="FoodShare logo">
+                <path d="M20.7 89A50 50 0 1 1 111 81.1" fill="none" stroke="#e87956" stroke-width="5" stroke-linecap="round"/>
+                <path d="M64 108V62" stroke="#e0603a" stroke-width="4" stroke-linecap="round"/>
+                <path d="M64 74C64 58 54 47 36 45C36 64 46 74 64 74Z" fill="#f5b18d"/>
+                <path d="M64 66C64 46 74 34 94 32C94 54 84 66 64 66Z" fill="#d85d3c"/>
+            </svg>
+            <span class="public-brand-copy"><strong>Food<span>Share</span></strong><small>SMART FOOD REDISTRIBUTION</small></span>
+        </a>
+        <p>Making food redistribution more connected, fair and responsible.</p>
+        <div class="public-footer-links">
+            <a href="#about">About</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="{% url 'frontend:super_admin_login' %}">Super Admin</a>
         </div>
-
-        <p class="hero-footer">
-            Decision support only — food safety rules still apply.
-        </p>
-    </div>
-
-    <div class="login-form-area">
-        <div class="login-form">
-
-            <div class="form-heading">
-                <span class="eyebrow">ADMINISTRATION</span>
-                <h1>Welcome back</h1>
-                <p>Sign in to your FoodShare admin account.</p>
-            </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="login-alert login-alert-error" role="alert">
-    <span class="login-alert-icon" aria-hidden="true">!</span>
-    <div class="login-alert-content">
-        <strong>Sign-in unsuccessful</strong>
-        <span>{{ message }}</span>
-    </div>
+        <small>© {% now "Y" %} FoodShare. All rights reserved.</small>
+    </footer>
 </div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="post" action="{% url 'frontend:home' %}">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label for="email">Email address</label>
-                    <input type="email" id="email" name="email" placeholder="admin@foodshare.pk" autocomplete="username" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-                </div>
-
-                <button type="submit" class="primary-button">
-                    Sign in to dashboard
-                    <span>→</span>
-                </button>
-            </form>
-
-            <p class="login-note">
-                Admin accounts are not created through public registration.
-            </p>
-
-        </div>
-    </div>
-
-</section>
 {% endblock %}

@@ -3,6 +3,7 @@ from django.db import models
 
 
 class Allocation(models.Model):
+    STATUS_CHOICES = [("pending", "Pending recipient response"), ("accepted", "Accepted"), ("rejected", "Rejected"), ("expired", "Response expired")]
     donation = models.OneToOneField(
         "donations.Donation",
         on_delete=models.PROTECT,
@@ -19,6 +20,13 @@ class Allocation(models.Model):
         related_name="created_allocations",
     )
     notes = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
+    response_deadline = models.DateTimeField(null=True, blank=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+    rejection_reason = models.TextField(blank=True)
+    score = models.DecimalField(max_digits=7, decimal_places=3, null=True, blank=True)
+    score_breakdown = models.JSONField(default=dict, blank=True)
+    override_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
