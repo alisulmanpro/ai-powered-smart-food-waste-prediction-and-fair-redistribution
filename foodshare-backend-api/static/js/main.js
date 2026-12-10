@@ -84,6 +84,7 @@
         const routes = [
             { key: "dashboard", test: path => path === "/dashboard/" },
             { key: "verify-users", test: path => path.startsWith("/verify-users/") || path.startsWith("/organizations/") },
+            { key: "users", test: path => path.startsWith("/users/") },
             { key: "allocations", test: path => path.startsWith("/allocations/") },
             { key: "collections", test: path => path.startsWith("/collections/") },
             { key: "data-models", test: path => path === "/data-models/" },

@@ -1,0 +1,3 @@
+from django.urls import path
+from .views import NotificationListAPIView, NotificationDetailAPIView, MarkAllReadAPIView, UnreadCountAPIView, MarkReadAPIView, ArchiveNotificationAPIView
+urlpatterns = [path("", NotificationListAPIView.as_view(), name="notification-list"), path("unread-count/", UnreadCountAPIView.as_view(), name="notification-unread-count"), path("mark-all-read/", MarkAllReadAPIView.as_view(), name="notification-mark-all-read"), path("<int:pk>/", NotificationDetailAPIView.as_view(), name="notification-detail"), path("<int:pk>/read/", MarkReadAPIView.as_view(), name="notification-read"), path("<int:pk>/archive/", ArchiveNotificationAPIView.as_view(), name="notification-archive")]

@@ -1,6 +1,16 @@
 from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import get_user_model, password_validation
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.decorators import user_passes_test
+from django.core.mail import send_mail
+from django.core.paginator import Paginator
+from django.urls import reverse
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from django.db import transaction
+from django.http import HttpResponse, Http404
 
 from django.db import models
 from django.shortcuts import render, get_object_or_404, redirect
@@ -9,28 +19,70 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import Organization, Allocation
-from .forms import AllocationForm, AllocationOverrideForm
+from .forms import AllocationForm, AllocationOverrideForm, UserCreateForm, UserEditForm
+from backend.accounts.models import UserProfile, UserControl, LoginAttempt, UserSession
+
+User = get_user_model()
+
+
+def staff_required(view):
+    return user_passes_test(lambda user: user.is_active and user.is_staff, login_url="frontend:super_admin_login")(view)
+
+
+def client_ip(request):
+    return request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip() or None
+
+
+def user_control(user):
+    control, _ = UserControl.objects.get_or_create(user=user)
+    return control
+
+
+def user_is_allowed(user):
+    return user.is_active and user_control(user).is_login_allowed()
+
+
+def send_account_link(request, user, subject, message):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    link = request.build_absolute_uri(reverse("frontend:account_setup", kwargs={"uidb64": uid, "token": token}))
+    send_mail(subject, message.format(link=link, email=user.email), None, [user.email], fail_silently=False)
+    return link
 
 
 @never_cache
 def home(request):
+    """Public FoodShare homepage."""
+    return render(request, "frontend/home.html")
+
+
+@never_cache
+def super_admin_login(request):
+    """Private staff login for the Super Admin console."""
     if request.user.is_authenticated:
-        return redirect("frontend:dashboard")
+        if request.user.is_staff:
+            return redirect("frontend:dashboard")
+        logout(request)
 
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
         user = authenticate(request, username=email, password=password)
 
-
-
-        if user is not None and user.is_active and user.is_staff:
+        if user is not None and user_is_allowed(user) and user.is_staff:
             login(request, user)
+            LoginAttempt.objects.create(user=user, email=email, successful=True, ip_address=client_ip(request), user_agent=request.META.get("HTTP_USER_AGENT", ""))
+            UserSession.objects.update_or_create(session_key=request.session.session_key, defaults={"user": user, "ip_address": client_ip(request), "user_agent": request.META.get("HTTP_USER_AGENT", ""), "revoked_at": None})
             return redirect("frontend:dashboard")
 
-        messages.error(request, "We couldn’t verify those details. Please check your email and password, then try again.")
+        LoginAttempt.objects.create(user=user if user else None, email=email, successful=False, failure_reason="Invalid credentials or account unavailable", ip_address=client_ip(request), user_agent=request.META.get("HTTP_USER_AGENT", ""))
 
-    return render(request, "frontend/home.html")
+        messages.error(
+            request,
+            "We couldn’t verify those details. Please check your email and password, then try again."
+        )
+
+    return render(request, "frontend/super_admin_login.html")
 
 
 @never_cache
@@ -278,6 +330,7 @@ def allocation_override(request, pk):
 
 import csv
 import io
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Sum, Count
@@ -585,6 +638,170 @@ def audit_log(request):
         "frontend/audit_log.html",
         {"records": records, "search_query": query},
     )
+
+
+# ==================================================
+# SUPER ADMIN: COMPLETE USER CONTROL
+# ==================================================
+
+@never_cache
+@staff_required
+def users(request):
+    records = User.objects.select_related("user_profile", "user_control").all().order_by("-date_joined")
+    query = request.GET.get("q", "").strip()
+    role = request.GET.get("role", "all")
+    status_filter = request.GET.get("status", "all")
+    if query:
+        records = records.filter(models.Q(email__icontains=query) | models.Q(username__icontains=query) | models.Q(first_name__icontains=query) | models.Q(last_name__icontains=query))
+    if role in {choice[0] for choice in UserProfile.ROLE_CHOICES}:
+        records = records.filter(user_profile__role=role)
+    if status_filter == "inactive":
+        records = records.filter(is_active=False)
+    elif status_filter in {UserControl.STATUS_SUSPENDED, UserControl.STATUS_BANNED}:
+        records = records.filter(user_control__status=status_filter)
+    elif status_filter == "active":
+        records = records.filter(is_active=True, user_control__status=UserControl.STATUS_ACTIVE)
+    page = Paginator(records, 20).get_page(request.GET.get("page"))
+    duplicate_phones = set(UserProfile.objects.exclude(phone="").values("phone").annotate(total=Count("id")).filter(total__gt=1).values_list("phone", flat=True))
+    duplicate_ids = set(UserProfile.objects.filter(phone__in=duplicate_phones).values_list("user_id", flat=True))
+    return render(request, "frontend/users.html", {"users": page, "query": query, "role": role, "status_filter": status_filter, "duplicate_ids": duplicate_ids})
+
+
+@never_cache
+@staff_required
+def user_create(request):
+    form = UserCreateForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            data = form.cleaned_data
+            user = User.objects.create(username=data["email"], email=data["email"], first_name=data["first_name"], last_name=data["last_name"])
+            user.set_unusable_password()
+            user.is_staff = data["role"] == "admin"
+            user.save(update_fields=["password", "is_staff"])
+            UserProfile.objects.create(user=user, role=data["role"], phone=data["phone"], address=data["address"])
+            UserControl.objects.create(user=user)
+            record_audit(request, "User created", f"Created account for {user.email} with role {data['role']}.", "User", user.pk)
+            link = send_account_link(request, user, "Set up your FoodShare account", "A FoodShare administrator created an account for {email}. Set your password here: {link}")
+        messages.success(request, f"User created and setup link sent to {user.email}.")
+        return redirect("frontend:user_detail", pk=user.pk)
+    return render(request, "frontend/user_form.html", {"form": form, "page_title": "Create user"})
+
+
+@never_cache
+@staff_required
+def user_detail(request, pk):
+    account = get_object_or_404(User.objects.select_related("user_profile", "user_control"), pk=pk)
+    history = LoginAttempt.objects.filter(user=account)[:25]
+    sessions = UserSession.objects.filter(user=account, revoked_at__isnull=True)
+    activity = AuditLog.objects.filter(entity_type="User", entity_id=account.pk)[:25]
+    return render(request, "frontend/user_detail.html", {"account": account, "control": user_control(account), "history": history, "sessions": sessions, "activity": activity})
+
+
+@never_cache
+@staff_required
+def user_edit(request, pk):
+    account = get_object_or_404(User, pk=pk)
+    profile = get_object_or_404(UserProfile, user=account)
+    initial = {"first_name": account.first_name, "last_name": account.last_name, "email": account.email, "role": profile.role, "phone": profile.phone, "address": profile.address}
+    form = UserEditForm(request.POST or None, user=account, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        if account.is_superuser and form.cleaned_data["role"] != profile.role:
+            form.add_error("role", "The primary superuser role cannot be changed here.")
+        else:
+            data = form.cleaned_data
+            account.first_name, account.last_name, account.email, account.username = data["first_name"], data["last_name"], data["email"], data["email"]
+            account.is_staff = data["role"] == "admin" or account.is_superuser
+            account.save(update_fields=["first_name", "last_name", "email", "username", "is_staff"])
+            profile.role, profile.phone, profile.address = data["role"], data["phone"], data["address"]
+            profile.save(update_fields=["role", "phone", "address"])
+            record_audit(request, "User profile updated", f"Updated profile and role for {account.email}.", "User", account.pk)
+            messages.success(request, "User profile updated.")
+            return redirect("frontend:user_detail", pk=pk)
+    return render(request, "frontend/user_form.html", {"form": form, "page_title": "Edit user", "account": account})
+
+
+@require_POST
+@staff_required
+def user_action(request, pk):
+    account = get_object_or_404(User, pk=pk)
+    action = request.POST.get("action")
+    if account == request.user or account.is_superuser:
+        messages.error(request, "This administrator account cannot be moderated from this screen.")
+        return redirect("frontend:user_detail", pk=pk)
+    control = user_control(account)
+    if action == "activate":
+        account.is_active = True; control.status = UserControl.STATUS_ACTIVE; control.suspension_until = None
+        account.save(update_fields=["is_active"]); control.save(update_fields=["status", "suspension_until", "updated_at"])
+    elif action == "deactivate":
+        account.is_active = False; account.save(update_fields=["is_active"])
+    elif action in {"suspend", "ban"}:
+        control.status = UserControl.STATUS_SUSPENDED if action == "suspend" else UserControl.STATUS_BANNED
+        control.moderation_reason = request.POST.get("reason", "").strip()
+        control.suspension_until = timezone.now() + timedelta(days=7) if action == "suspend" else None
+        control.save(update_fields=["status", "moderation_reason", "suspension_until", "updated_at"])
+        account.is_active = True; account.save(update_fields=["is_active"])
+    elif action == "verify-email":
+        control.email_verified = True; control.save(update_fields=["email_verified", "updated_at"])
+    elif action == "unverify-email":
+        control.email_verified = False; control.save(update_fields=["email_verified", "updated_at"])
+    elif action == "reset-link":
+        send_account_link(request, account, "Reset your FoodShare password", "Use this secure FoodShare password reset link: {link}")
+    elif action == "delete":
+        record_audit(request, "User deleted", f"Deleted account {account.email}.", "User", account.pk)
+        account.delete()
+        messages.success(request, "User account deleted.")
+        return redirect("frontend:users")
+    else:
+        messages.error(request, "Unknown user action.")
+        return redirect("frontend:user_detail", pk=pk)
+    record_audit(request, f"User {action}", f"{action.replace('-', ' ').title()} applied to {account.email}.", "User", account.pk)
+    messages.success(request, "User action completed.")
+    return redirect("frontend:user_detail", pk=pk)
+
+
+@require_POST
+@staff_required
+def revoke_session(request, pk, session_id):
+    account = get_object_or_404(User, pk=pk)
+    tracked = get_object_or_404(UserSession, pk=session_id, user=account)
+    from django.contrib.sessions.models import Session
+    Session.objects.filter(session_key=tracked.session_key).delete()
+    tracked.revoked_at = timezone.now(); tracked.save(update_fields=["revoked_at"])
+    record_audit(request, "Session revoked", f"Revoked a session for {account.email}.", "User", account.pk)
+    return redirect("frontend:user_detail", pk=pk)
+
+
+@staff_required
+def users_export(request):
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="foodshare-users.csv"'
+    writer = csv.writer(response); writer.writerow(["id", "email", "name", "role", "active", "status", "email_verified", "joined"])
+    for account in User.objects.select_related("user_profile", "user_control").order_by("-date_joined"):
+        control = getattr(account, "user_control", None)
+        profile = getattr(account, "user_profile", None)
+        writer.writerow([account.pk, account.email, account.get_full_name(), getattr(profile, "role", ""), account.is_active, getattr(control, "status", "active"), getattr(control, "email_verified", False), account.date_joined.isoformat()])
+    record_audit(request, "Users exported", "Exported user accounts to CSV.", "User")
+    return response
+
+
+@never_cache
+def account_setup(request, uidb64, token):
+    try:
+        account = User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
+    except (User.DoesNotExist, ValueError, TypeError, OverflowError):
+        raise Http404("Invalid account setup link")
+    if not default_token_generator.check_token(account, token):
+        raise Http404("This account setup link has expired or was already used")
+    if request.method == "POST":
+        password = request.POST.get("password", "")
+        try:
+            password_validation.validate_password(password, account)
+        except Exception as error:
+            return render(request, "frontend/account_setup.html", {"error": str(error), "account": account})
+        account.set_password(password); account.save(update_fields=["password"])
+        control = user_control(account); control.email_verified = True; control.save(update_fields=["email_verified", "updated_at"])
+        return render(request, "frontend/account_setup.html", {"complete": True, "account": account})
+    return render(request, "frontend/account_setup.html", {"account": account})
 
 
 @never_cache

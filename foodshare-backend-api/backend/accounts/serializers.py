@@ -99,6 +99,34 @@ class RecipientRegistrationSerializer(BaseRegistrationSerializer):
         return user
 
 
+class MyProfileUpdateSerializer(serializers.Serializer):
+    phone = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    address = serializers.CharField(required=False, allow_blank=True)
+    latitude = serializers.DecimalField(required=False, max_digits=10, decimal_places=7, allow_null=True)
+    longitude = serializers.DecimalField(required=False, max_digits=10, decimal_places=7, allow_null=True)
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    role = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+    email_verified = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name", "is_active", "is_staff", "role", "status", "email_verified", "date_joined"]
+        read_only_fields = ["id", "email", "is_staff", "role", "date_joined"]
+
+    def get_role(self, obj):
+        profile = getattr(obj, "user_profile", None)
+        return profile.role if profile else None
+
+    def get_status(self, obj):
+        return getattr(getattr(obj, "user_control", None), "status", "active")
+
+    def get_email_verified(self, obj):
+        return getattr(getattr(obj, "user_control", None), "email_verified", False)
+
+
 def user_profile_data(user):
     profile = user.user_profile
     result = {
@@ -110,14 +138,18 @@ def user_profile_data(user):
     }
 
     if profile.role == "donor":
-        donor = user.donor_profile
+        donor = getattr(user, "donor_profile", None)
+        if donor is None:
+            return result
         result["donor"] = {
             "business_name": donor.business_name,
             "business_type": donor.business_type,
         }
 
     elif profile.role == "recipient":
-        recipient = user.recipient_profile
+        recipient = getattr(user, "recipient_profile", None)
+        if recipient is None:
+            return result
         result["recipient"] = {
             "organisation_name": recipient.organisation_name,
             "capacity": recipient.capacity,

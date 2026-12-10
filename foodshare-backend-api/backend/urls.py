@@ -7,4 +7,8 @@ urlpatterns = [
     path("donations/", include("backend.donations.urls")),
     path("recipients/", include("backend.recipients.urls")),
     path("allocations/", include("backend.allocations.urls")),
+    path("predictions/", include("backend.predictions.urls")),
+    path("collections/", include("backend.collections.urls")),
+    path("notifications/", include("backend.notifications.urls")),
+    path("reports/", include("backend.reports.urls")),
 ]

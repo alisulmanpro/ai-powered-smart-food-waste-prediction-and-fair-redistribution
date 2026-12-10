@@ -52,6 +52,10 @@ INSTALLED_APPS = [
     'backend.donations.apps.DonationsConfig',
     'backend.recipients.apps.RecipientsConfig',
     'backend.allocations.apps.AllocationsConfig',
+    'backend.predictions.apps.PredictionsConfig',
+    'backend.collections.apps.CollectionsConfig',
+    'backend.notifications.apps.NotificationsConfig',
+    'backend.reports.apps.ReportsConfig',
     "django.contrib.sites",
 
     "rest_framework",
@@ -164,7 +168,7 @@ MAILERS = {
     },
 }
 
-LOGIN_URL = "/"
+LOGIN_URL = "/super-admin/login/"
 LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/"
 CSRF_TRUSTED_ORIGINS = [

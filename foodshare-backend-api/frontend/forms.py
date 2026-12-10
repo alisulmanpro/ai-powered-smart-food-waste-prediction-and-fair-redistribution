@@ -1,6 +1,10 @@
 
 from django import forms
+from django.contrib.auth import get_user_model
+from backend.accounts.models import UserProfile
 from .models import Allocation
+
+User = get_user_model()
 
 
 class AllocationForm(forms.ModelForm):
@@ -72,3 +76,38 @@ class PlatformSettingsForm(forms.ModelForm):
             "timezone_name": forms.TextInput(attrs={"class": "fs-input"}),
             "maintenance_mode": forms.CheckboxInput(),
         }
+
+
+class UserCreateForm(forms.Form):
+    email = forms.EmailField(max_length=150)
+    first_name = forms.CharField(max_length=150, required=False)
+    last_name = forms.CharField(max_length=150, required=False)
+    role = forms.ChoiceField(choices=UserProfile.ROLE_CHOICES)
+    phone = forms.CharField(max_length=20, required=False)
+    address = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exists() or User.objects.filter(username__iexact=email).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
+
+
+class UserEditForm(forms.Form):
+    first_name = forms.CharField(max_length=150, required=False)
+    last_name = forms.CharField(max_length=150, required=False)
+    email = forms.EmailField(max_length=150)
+    role = forms.ChoiceField(choices=UserProfile.ROLE_CHOICES)
+    phone = forms.CharField(max_length=20, required=False)
+    address = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False)
+
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        duplicate = User.objects.filter(email__iexact=email).exclude(pk=self.user.pk)
+        if duplicate.exists() or User.objects.filter(username__iexact=email).exclude(pk=self.user.pk).exists():
+            raise forms.ValidationError("An account with this email already exists.")
+        return email
